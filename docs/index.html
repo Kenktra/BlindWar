@@ -103,27 +103,64 @@ nav ul a:hover{color:var(--bone)}
 .pillar p{color:var(--bone-dim);margin:0}
 @media (max-width:860px){.pillars{grid-template-columns:minmax(0,1fr)}}
 
-/* RECON GAME */
-.recon{background:radial-gradient(ellipse 60% 70% at 20% 40%,rgba(227,179,90,.08),transparent 70%),var(--ink)}
-.recon .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:60px;align-items:center}
-@media (max-width:900px){.recon .wrap{grid-template-columns:minmax(0,1fr)}}
-.recon-panel{background:var(--ink-2);border:1px solid var(--line);padding:24px}
-.recon-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
-.scans{display:flex;gap:8px}
-.scan{width:34px;height:34px;border:2px solid var(--gold);display:grid;place-items:center;padding:4px}
-.scan.used{opacity:.2;border-color:var(--mute)}
-.recon-status{font-weight:700;font-size:15px;min-height:1.4em}
-.enemy{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;background:#2a211a;padding:6px}
-.enemy button{all:unset;cursor:pointer;aspect-ratio:1;position:relative;background:#1d1814}
-.enemy button:nth-child(odd){background:#2b241e}
-.enemy button:hover .token:not(.show) .f{filter:brightness(1.35)}
-.enemy button.hint{box-shadow:inset 0 0 0 2px var(--gold)}
-.enemy .token{inset:6%}
-.enemy button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.enemy.over button{cursor:default}
-.recon-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
-.reset{all:unset;cursor:pointer;font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--bone);border-bottom:2px solid var(--red);padding-bottom:2px}
-.win{color:var(--gold)}.lose{color:var(--red-hi)}
+/* DEMO (séquences animées) */
+.demo{background:radial-gradient(ellipse 60% 70% at 25% 50%,rgba(200,40,31,.14),transparent 70%),var(--ink)}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:56px}
+@media (max-width:900px){.demo-grid{grid-template-columns:minmax(0,1fr);gap:32px}}
+.demo-board-wrap{position:relative;max-width:600px;width:100%;margin:0 auto}
+.demo-side-label{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:8px 2px}
+.demo-board{position:relative;aspect-ratio:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:10px solid #2a211a;background:#2a211a;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px #4a3a2c;transition:opacity .6s}
+.demo-board.fade{opacity:0}
+.demo-board .sq{pointer-events:none}
+.dp,.hl{position:absolute;width:calc(100%/9);height:calc(100%/9)}
+.dp{transition:left .75s cubic-bezier(.5,0,.2,1),top .75s cubic-bezier(.5,0,.2,1),opacity .5s,transform .5s;z-index:2}
+.dp .token{inset:9%}
+.dp.moving{z-index:4;transform:scale(1.12)}
+.dp.dead{opacity:0;transform:scale(.4) rotate(-20deg)}
+.dp.stuck .token .f{box-shadow:0 0 0 3px #ff4a3a,0 0 18px rgba(255,74,58,.8)}
+.dp.king .token .f{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(227,179,90,.9);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.hl{z-index:1;animation:hlIn .3s ease-out}
+.hl::after{content:"";position:absolute;inset:3px}
+.hl.from::after{border:2px dashed rgba(239,230,214,.5)}
+.hl.to::after{background:rgba(227,179,90,.18);border:2px solid var(--gold)}
+.hl.reveal::after{background:rgba(227,179,90,.28);box-shadow:0 0 22px rgba(227,179,90,.7)}
+.hl.target::after{background:rgba(255,74,58,.25);border:2px solid var(--red-hi)}
+.hl.trap{z-index:3}
+.hl.trap::after{border:3px solid var(--red-hi);background:rgba(255,74,58,.2);animation:blink .5s steps(2) 4}
+.hl.trap svg{position:absolute;right:-10%;top:-14%;width:48%;height:48%;filter:drop-shadow(0 2px 3px #000);background:#e9dfcb;border-radius:4px;padding:3px}
+@keyframes blink{50%{opacity:.2}}
+@keyframes hlIn{from{opacity:0}}
+.fx{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
+.fx line{stroke:var(--gold);stroke-width:.09;stroke-linecap:round;filter:drop-shadow(0 0 .12px #fff)}
+.demo-side{background:var(--ink-2);border:1px solid var(--line);padding:30px 28px;display:flex;flex-direction:column;min-height:560px}
+.turn{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.who{font-family:var(--display);letter-spacing:.12em;text-transform:uppercase;font-size:15px;padding:6px 14px}
+.who.r{background:var(--red);color:#fff}
+.who.b{background:#0a0a0a;color:var(--bone);box-shadow:inset 0 0 0 1px var(--bone-dim)}
+.step{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+.demo-side h3{font-size:clamp(26px,3vw,34px);margin-bottom:12px}
+.demo-side p{color:var(--bone-dim);margin:0;min-height:7.5em}
+.demo-side .txt{transition:opacity .35s}
+.demo-side .txt.out{opacity:0}
+.card-slot{flex:1;display:flex;align-items:center;gap:18px;min-height:210px;margin:18px 0}
+.card-slot .empty{width:120px;aspect-ratio:5/7;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:8px}
+.pcard{width:130px;aspect-ratio:5/7;flex:none;background:#e9dfcb;color:#1a1412;border:5px solid #e9dfcb;border-radius:10px;outline:1px solid #a89a80;outline-offset:-9px;display:flex;flex-direction:column;box-shadow:0 18px 30px rgba(0,0,0,.5);animation:cardIn .7s cubic-bezier(.2,.8,.2,1)}
+.pcard.from-b{animation-name:cardInB}
+.pcard .art{flex:1;display:grid;place-items:center;background:radial-gradient(circle,#f6efe1,#d8cbb0);margin:8px 8px 0;border-radius:5px}
+.pcard .art svg{width:62%}
+.pcard .nm{font-family:var(--display);font-size:15px;text-align:center;padding:8px 4px 10px;line-height:1.05}
+.card-note{font-size:14px;color:var(--bone-dim);animation:hlIn .6s .4s both}
+.card-note b{display:block;font-family:var(--display);font-weight:400;font-size:18px;color:var(--bone);margin-bottom:4px}
+.card-note em{font-style:normal;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+@keyframes cardIn{from{opacity:0;transform:translateY(60px) rotate(8deg)}}
+@keyframes cardInB{from{opacity:0;transform:translateY(-60px) rotate(-8deg)}}
+.demo-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dots{display:flex;gap:6px}
+.dots i{width:22px;height:4px;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--red-hi)}
+.reset{all:unset;cursor:pointer;font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--bone);border-bottom:2px solid var(--red);padding-bottom:2px;font-size:14px}
+@media (max-width:900px){.demo-side{min-height:0}}
 
 /* ARMY */
 .army-head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap;margin-bottom:56px}
@@ -202,6 +239,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <a class="logo" href="#top">BLIND<span>WAR</span></a>
     <ul>
       <li><a href="#principe">Le principe</a></li>
+      <li><a href="#demo">En action</a></li>
       <li><a href="#armee">L'armée</a></li>
       <li><a href="#cartes">Les cartes</a></li>
       <li><a href="#partie">Une partie</a></li>
@@ -223,7 +261,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         <li><b>16</b> cartes tactiques</li>
       </ul>
       <div class="ctas">
-        <a class="btn btn-primary" href="#reconnaissance">Tenter une reconnaissance</a>
+        <a class="btn btn-primary" href="#demo">Voir une partie</a>
         <a class="btn btn-ghost" href="#armee">Voir l'armée</a>
       </div>
     </div>
@@ -266,24 +304,25 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   </div>
 </section>
 
-<section class="recon" id="reconnaissance">
+<section class="demo" id="demo">
   <div class="wrap">
     <div class="rv">
-      <p class="eyebrow">Essayez maintenant</p>
-      <h2>Où est le Roi&nbsp;?</h2>
-      <p class="lead" style="margin-top:22px">L'armée Noire vient de se déployer&nbsp;: 27 pièces, toutes identiques à vos yeux. Vous disposez de <strong style="color:var(--gold)">3 reconnaissances</strong>. Comme un Guetteur, chacune démasque la pièce visée et ses voisines en ligne.</p>
-      <p class="lead">Trouvez le Roi avant d'être à court d'informations. Sur le vrai plateau, ce n'est que le début de la partie.</p>
+      <p class="eyebrow">En action</p>
+      <h2>Six tours.<br>Un Roi démasqué.</h2>
+      <p class="lead" style="margin-top:22px">Une partie vue depuis le camp Rouge&nbsp;: vous connaissez vos pièces, celles d'en face ne sont que des points d'interrogation… jusqu'à ce qu'on les démasque.</p>
     </div>
-    <div class="recon-panel rv">
-      <div class="recon-hud">
-        <div class="scans" id="scans" aria-label="Reconnaissances restantes"></div>
-        <div class="recon-status" id="reconStatus" role="status" aria-live="polite">Choisissez une pièce à observer.</div>
+    <div class="demo-grid rv">
+      <div class="demo-board-wrap">
+        <div class="demo-side-label"><span>Camp Noir</span><span>Ses identités vous sont cachées</span></div>
+        <div class="demo-board" id="demoBoard" aria-hidden="true"></div>
+        <div class="demo-side-label"><span>Camp Rouge</span><span>Votre armée</span></div>
       </div>
-      <div class="enemy" id="enemy"></div>
-      <div class="recon-foot">
-        <span id="reconHint">Rangée du haut = arrière-garde adverse.</span>
-        <button class="reset" id="reconReset" type="button">Nouveau déploiement</button>
-      </div>
+      <aside class="demo-side" aria-live="polite">
+        <div class="turn"><span class="who r" id="demoWho">Rouge</span><span class="step" id="demoStep">Tour 1 / 6</span></div>
+        <div class="txt" id="demoTxt"><h3 id="demoTitle">&nbsp;</h3><p id="demoText"></p></div>
+        <div class="card-slot" id="cardSlot"></div>
+        <div class="demo-foot"><div class="dots" id="demoDots"></div><button class="reset" id="demoToggle" type="button">Pause</button></div>
+      </aside>
     </div>
   </div>
 </section>
@@ -354,8 +393,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <h2>Cachez votre Roi.<br>Trouvez le sien.</h2>
     <p class="lead">BLIND WAR se joue autour d'une table, face à face, en lisant son adversaire autant que le plateau.</p>
     <div class="ctas">
-      <a class="btn btn-primary" id="ctaFollow" href="https://github.com/Kenktra/BlindWar">Suivre le projet</a>
-      <a class="btn btn-ghost" href="#reconnaissance">Rejouer la reconnaissance</a>
+      <a class="btn btn-primary" href="#demo">Revoir la partie</a>
+      <a class="btn btn-ghost" href="#cartes">Découvrir les cartes</a>
     </div>
   </div>
 </section>
@@ -464,68 +503,109 @@ const CARDS = [
   }
 })();
 
-/* ---------- RECON MINI-GAME ---------- */
+/* ---------- DEMO : séquences de jeu en boucle ---------- */
 (function(){
-  const grid = document.getElementById('enemy');
-  const scansEl = document.getElementById('scans');
-  const status = document.getElementById('reconStatus');
-  const MAX = 3;
-  let layout, revealed, left, over;
+  const board = document.getElementById('demoBoard');
+  const slot = document.getElementById('cardSlot');
+  const txt = document.getElementById('demoTxt');
+  const who = document.getElementById('demoWho');
+  const stepEl = document.getElementById('demoStep');
+  const dots = document.getElementById('demoDots');
+  const toggle = document.getElementById('demoToggle');
+  const STEPS = 6;
+  let paused = false, started = false, pieces = {};
+  dots.innerHTML = '<i></i>'.repeat(STEPS);
 
-  function deploy(){
-    // Le Roi est plutôt à l'arrière (rangées 0-1), comme le ferait un joueur prudent.
-    const roster = [];
-    ARMY.forEach(([id,n]) => { if (id!=='roi') for (let i=0;i<n;i++) roster.push(id); });
-    for (let i=roster.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [roster[i],roster[j]]=[roster[j],roster[i]]; }
-    const kingIdx = Math.random() < .85 ? (Math.random()*18|0) : 18 + (Math.random()*9|0);
-    roster.splice(kingIdx, 0, 'roi');
-    layout = roster; revealed = new Set(); left = MAX; over = false;
-    grid.classList.remove('over');
-    grid.innerHTML = layout.map((role,i) =>
-      `<button type="button" data-i="${i}" aria-label="Pièce ennemie, rangée ${(i/9|0)+1}, colonne ${i%9+1}">${tokenHTML('b', role)}</button>`).join('');
-    renderScans();
-    status.className = 'recon-status';
-    status.textContent = 'Choisissez une pièce à observer.';
-  }
-  function renderScans(){
-    scansEl.innerHTML = Array.from({length:MAX},(_,k) =>
-      `<span class="scan${k>=left?' used':''}">${spriteSVG(SPRITES.pieces.guetteur_h, {'#':'#000',B:'#e3b35a',H:'#fff0c8',A:'#c8281f'})}</span>`).join('');
-  }
-  function reveal(i){
-    revealed.add(i);
-    const b = grid.children[i];
-    b.querySelector('.token').classList.add('show');
-    b.setAttribute('aria-label', `Pièce ennemie démasquée : ${ARMY.find(a=>a[0]===layout[i])[2]}`);
-  }
-  function end(win){
-    over = true; grid.classList.add('over');
-    if (!win){
-      const k = layout.indexOf('roi');
-      setTimeout(() => { reveal(k); grid.children[k].classList.add('hint'); }, 500);
+  let sq = '';
+  for (let r=0;r<9;r++) for (let c=0;c<9;c++) sq += `<div class="sq${(r+c)%2?' l':''}"></div>`;
+  board.innerHTML = sq + '<svg class="fx" viewBox="0 0 9 9" preserveAspectRatio="none"></svg>';
+  const fx = board.querySelector('.fx');
+
+  // Position de départ (vue du camp Rouge). id: [camp, rôle, rangée, colonne]
+  const START = {
+    bk:['b','roi',1,4], bs:['b','soldat',3,4], ba:['b','assassin',3,6], bx:['b','soldat',1,6],
+    b1:['b','cavalier',0,1], b2:['b','reine',0,3], b3:['b','colosse',0,5], b4:['b','traqueur',0,7],
+    b5:['b','guetteur_h',1,2], b6:['b','soldat',2,1], b7:['b','soldat',2,3], b8:['b','guetteur_d',2,7], b9:['b','arbaletrier',1,8],
+    g:['r','guetteur_d',5,5], be:['r','berserker',6,5], ar:['r','arbaletrier',6,6],
+    r1:['r','roi',8,4], r2:['r','reine',7,3], r3:['r','cavalier',7,6], r4:['r','soldat',6,1], r5:['r','soldat',6,2],
+    r6:['r','soldat',6,3], r7:['r','soldat',6,7], r8:['r','assassin',7,1], r9:['r','executeur',7,5], r10:['r','traqueur',7,7]
+  };
+
+  const pos = (el,r,c) => { el.style.left = c*100/9+'%'; el.style.top = r*100/9+'%'; };
+  const wait = async ms => { let t=0; while (t<ms){ await new Promise(res=>setTimeout(res,100)); if(!paused) t+=100; } };
+
+  function setup(){
+    board.querySelectorAll('.dp,.hl').forEach(n=>n.remove());
+    fx.innerHTML = ''; pieces = {}; slot.innerHTML = '<div class="empty">Aucune carte jouée</div>';
+    for (const [id,[camp,role,r,c]] of Object.entries(START)){
+      const el = document.createElement('div');
+      el.className = 'dp'; el.innerHTML = tokenHTML(camp, role, camp==='r');
+      pos(el,r,c); board.appendChild(el); pieces[id] = el;
     }
   }
-  grid.addEventListener('click', e => {
-    const btn = e.target.closest('button'); if (!btn || over) return;
-    const i = +btn.dataset.i, r = i/9|0, c = i%9;
-    if (left <= 0) return;
-    left--; renderScans();
-    const area = [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x]) => y>=0&&y<3&&x>=0&&x<9);
-    area.forEach(([y,x]) => reveal(y*9+x));
-    const found = area.some(([y,x]) => layout[y*9+x]==='roi');
-    if (found){
-      status.className = 'recon-status win';
-      status.textContent = `Roi repéré ! ${MAX-left === 1 ? 'Du premier coup.' : 'En '+(MAX-left)+' reconnaissances.'} Il ne reste plus qu'à l'atteindre…`;
-      end(true);
-    } else if (left === 0){
-      status.className = 'recon-status lose';
-      status.textContent = 'Plus d’informations. Le Roi était là — vous l’aviez sous les yeux.';
-      end(false);
-    } else {
-      status.textContent = `Pas de Roi ici. ${left} reconnaissance${left>1?'s':''} restante${left>1?'s':''}.`;
+  async function move(id,r,c){ const el=pieces[id]; el.classList.add('moving'); pos(el,r,c); await wait(800); el.classList.remove('moving'); }
+  const reveal = id => pieces[id].querySelector('.token').classList.add('show');
+  const kill = id => pieces[id].classList.add('dead');
+  function hl(r,c,kind){
+    const el = document.createElement('div'); el.className = 'hl '+kind; pos(el,r,c);
+    if (kind==='trap') el.innerHTML = spriteSVG(SPRITES.cards.piege, PAL.card);
+    board.appendChild(el); return el;
+  }
+  const clearHL = () => board.querySelectorAll('.hl').forEach(n=>n.remove());
+  async function shot(r1,c1,r2,c2){
+    fx.innerHTML = `<line x1="${c1+.5}" y1="${r1+.5}" x2="${c1+.5}" y2="${r1+.5}"/>`;
+    const l = fx.firstChild; const n = 12;
+    for (let i=1;i<=n;i++){ l.setAttribute('x2', c1+.5+(c2-c1)*i/n); l.setAttribute('y2', r1+.5+(r2-r1)*i/n); await wait(30); }
+    await wait(250); fx.innerHTML = '';
+  }
+  async function caption(i,camp,title,text){
+    txt.classList.add('out'); await wait(350);
+    slot.innerHTML = '<div class="empty">Aucune carte jouée</div>';
+    who.className = 'who '+camp; who.textContent = camp==='r' ? 'Rouge joue' : 'Noir joue';
+    stepEl.textContent = `Tour ${i} / ${STEPS}`;
+    document.getElementById('demoTitle').textContent = title;
+    document.getElementById('demoText').textContent = text;
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on', k<i));
+    txt.classList.remove('out');
+  }
+  function playCard(id,camp,name,note){
+    slot.innerHTML = `<div class="pcard${camp==='b'?' from-b':''}"><div class="art">${spriteSVG(SPRITES.cards[id], PAL.card)}</div><div class="nm">${name}</div></div>
+      <div class="card-note"><b>${camp==='r'?'Rouge':'Noir'} pose une carte</b>${note}<br><em>Cible gardée secrète</em></div>`;
+  }
+
+  async function loop(){
+    for(;;){
+      setup(); board.classList.remove('fade'); await wait(900);
+
+      await caption(1,'r','Le Guetteur avance','Le Guetteur D progresse d’une case et démasque les ennemis collés à lui en diagonale. Deux identités tombent : un Soldat… et un Assassin.');
+      hl(5,5,'from'); hl(4,5,'to'); await wait(700); await move('g',4,5); clearHL();
+      hl(3,4,'reveal'); hl(3,6,'reveal'); await wait(300); reveal('bs'); reveal('ba'); await wait(2600); clearHL();
+
+      await caption(2,'b','Un piège dans l’ombre','Noir pose un Piège sur une case vide : vous savez qu’il existe, pas où il se trouve. Puis son Soldat capture le Guetteur en diagonale.');
+      playCard('piege','b','Piège','Une case du plateau est désormais piégée.'); await wait(2400);
+      hl(3,4,'from'); hl(4,5,'target'); await wait(700); kill('g'); await move('bs',4,5); await wait(900); clearHL();
+
+      await caption(3,'r','Tir d’arbalète','L’Arbalétrier tire à trois cases sans quitter sa place. L’Assassin démasqué n’aura pas le temps de frapper.');
+      hl(6,6,'from'); hl(3,6,'target'); await wait(700); await shot(6,6,3,6); kill('ba'); await wait(1900); clearHL();
+
+      await caption(4,'b','Avancée à l’aveugle','Une pièce noire sort des rangs. Simple Soldat, Colosse, porteuse d’un Kamikaze ? Impossible de le savoir.');
+      hl(1,6,'from'); hl(2,6,'to'); await wait(500); await move('bx',2,6); await wait(1700); clearHL();
+
+      await caption(5,'r','Rage… et piège !','Le Berserker charge de deux cases et élimine le Soldat. Sa Rage lui offre un second déplacement — droit sur la case piégée. Immobilisé pour un tour.');
+      hl(6,5,'from'); hl(4,5,'target'); await wait(700); kill('bs'); await move('be',4,5); clearHL();
+      await wait(500); hl(4,3,'to'); await wait(500); await move('be',4,3); clearHL();
+      hl(4,3,'trap'); pieces.be.classList.add('stuck'); await wait(2800); clearHL();
+
+      await caption(6,'r','La chasse est ouverte','Rouge joue Révélation permanente sur une pièce de l’arrière-garde. Noir sait qu’une de ses pièces est exposée, mais pas laquelle. C’est le Roi.');
+      playCard('revelation_permanente','r','Révélation permanente','Une pièce noire est démasquée pour toute la partie.'); await wait(1800);
+      hl(1,4,'reveal'); await wait(400); reveal('bk'); await wait(700); pieces.bk.classList.add('king'); await wait(3600);
+
+      board.classList.add('fade'); await wait(800);
     }
-  });
-  document.getElementById('reconReset').addEventListener('click', deploy);
-  deploy();
+  }
+  toggle.addEventListener('click', () => { paused = !paused; toggle.textContent = paused ? 'Lecture' : 'Pause'; });
+  setup();
+  new IntersectionObserver((es,o) => { if (es[0].isIntersecting && !started){ started = true; o.disconnect(); loop(); } }, {threshold:.3}).observe(board);
 })();
 
 /* ---------- ROSTER ---------- */
