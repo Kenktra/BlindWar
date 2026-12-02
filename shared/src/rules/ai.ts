@@ -211,24 +211,50 @@ export function executeAiTurnStep(
       'guetteur_h',
       'guetteur_d',
     ];
-    const chosen =
-      priority.find((ch) => view.turn.availablePromotionChoices.includes(ch)) ??
-      view.turn.availablePromotionChoices[0] ??
-      'cavalier';
-    return selectSoldierPromotion(state, aiColor, chosen, nowMs);
+    const orderedChoices: CharacterType[] = [
+      ...priority.filter((ch) => view.turn.availablePromotionChoices.includes(ch)),
+      ...view.turn.availablePromotionChoices,
+      'cavalier',
+      'assassin',
+      'guetteur_h',
+      'guetteur_d',
+    ];
+    for (const candidate of orderedChoices) {
+      try {
+        return selectSoldierPromotion(state, aiColor, candidate, nowMs);
+      } catch {
+        continue;
+      }
+    }
+    return state;
   }
 
   // 2. Handle pending Cavalier Jump Chain
   if (view.turn.pendingCavalierJumpPieceId) {
     const jumpingCav = perceivedPieces.find((p) => p.id === view.turn.pendingCavalierJumpPieceId);
-    if (jumpingCav) {
+    if (jumpingCav && difficulty !== 'easy') {
       const nextJumps = generateCavalierJumpCandidates(jumpingCav, perceivedPieces, visContext);
-      if (nextJumps.length > 0 && difficulty !== 'easy') {
-        const chosen = nextJumps[0]!;
-        return executePieceMove(state, aiColor, jumpingCav.id, chosen.to, nowMs, Math.random, chosen.kind);
+      for (const chosen of nextJumps) {
+        try {
+          return executePieceMove(
+            state,
+            aiColor,
+            jumpingCav.id,
+            chosen.to,
+            nowMs,
+            Math.random,
+            chosen.kind,
+          );
+        } catch {
+          continue;
+        }
       }
     }
-    return stopCavalierJumpChain(state, aiColor, nowMs);
+    try {
+      return stopCavalierJumpChain(state, aiColor, nowMs);
+    } catch {
+      return state;
+    }
   }
 
   // 3. Handle pending Berserker Rage second move
@@ -238,20 +264,32 @@ export function executeAiTurnStep(
       const rageMoves = generateMoveCandidatesForPiece(ragingBer, perceivedPieces, visContext, true);
       if (rageMoves.length > 0) {
         const forwardDelta = getInitialForwardDelta(aiColor);
-        const forwardMove =
-          rageMoves.find((m) => (m.to.row - m.from.row) * forwardDelta > 0) ?? rageMoves[0]!;
-        return executePieceMove(
-          state,
-          aiColor,
-          ragingBer.id,
-          forwardMove.to,
-          nowMs,
-          Math.random,
-          forwardMove.kind,
-        );
+        const orderedRageMoves = [
+          ...rageMoves.filter((m) => (m.to.row - m.from.row) * forwardDelta > 0),
+          ...rageMoves.filter((m) => (m.to.row - m.from.row) * forwardDelta <= 0),
+        ];
+        for (const candidateMove of orderedRageMoves) {
+          try {
+            return executePieceMove(
+              state,
+              aiColor,
+              ragingBer.id,
+              candidateMove.to,
+              nowMs,
+              Math.random,
+              candidateMove.kind,
+            );
+          } catch {
+            continue;
+          }
+        }
       }
     }
-    return skipBerserkerRageMove(state, aiColor, nowMs);
+    try {
+      return skipBerserkerRageMove(state, aiColor, nowMs);
+    } catch {
+      return state;
+    }
   }
 
   // 4. Medium/Hard AI: Free Traqueur Mark (0 action cost) if an unmarked revealed enemy is in range

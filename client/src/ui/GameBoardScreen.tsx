@@ -1075,7 +1075,12 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
         if (prev.phase !== 'playing' || prev.turn.activePlayer !== 'black') {
           return prev;
         }
-        return executeAiTurnStep(prev, aiDifficulty, Date.now());
+        try {
+          return executeAiTurnStep(prev, aiDifficulty, Date.now());
+        } catch (err) {
+          console.error('[BLIND WAR AI] Erreur interceptée durant le tour IA :', err);
+          return prev;
+        }
       });
     }, delay);
     return () => clearTimeout(timer);
@@ -1104,7 +1109,12 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
     const timer = setTimeout(() => {
       setLocalState((prev) => {
         if (prev.phase !== 'playing') return prev;
-        return executeAiTurnStep(prev, aiDifficulty, Date.now());
+        try {
+          return executeAiTurnStep(prev, aiDifficulty, Date.now());
+        } catch (err) {
+          console.error('[BLIND WAR Spectator] Erreur interceptée :', err);
+          return prev;
+        }
       });
     }, 680);
     return () => clearTimeout(timer);
@@ -2032,35 +2042,6 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
     return { pieces, rules };
   }, [rightHelpQuery]);
 
-  // Local Privacy Transition Screen (§12.1)
-  if (mode === 'local' && privacyCurtainFor !== null) {
-    return (
-      <div className="bw-privacy-curtain">
-        <div className="bw-privacy-card">
-          <div className="bw-privacy-badge">CONFIDENTIALITÉ MODE LOCAL (§12.1)</div>
-          <h2>
-            Tour du Joueur{' '}
-            <span className={privacyCurtainFor === 'red' ? 'bw-text-red' : 'bw-text-silver'}>
-              {privacyCurtainFor === 'red' ? 'ROUGE' : 'NOIR'}
-            </span>
-          </h2>
-          <p>
-            Les identités de vos pièces et vos informations de reconnaissance privées sont masquées
-            pendant le changement de joueur. Assurez-vous que seul le joueur{' '}
-            <strong>{privacyCurtainFor === 'red' ? 'Rouge' : 'Noir'}</strong> regarde l’écran.
-          </p>
-          <button
-            type="button"
-            className="bw-btn bw-btn-primary bw-btn-lg"
-            onClick={() => setPrivacyCurtainFor(null)}
-          >
-            Je suis le Joueur {privacyCurtainFor === 'red' ? 'Rouge' : 'Noir'} — Révéler le Plateau
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   const ownGraveyard = view.graveyard.filter((g) => g.owner === viewerColor);
   const enemyGraveyard = view.graveyard.filter((g) => g.owner !== viewerColor);
   const lastMoveSummary = view.lastMove ? formatLastMoveSummary(view.lastMove) : null;
@@ -2088,6 +2069,40 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
     () => (inspectedLogEntry ? extractCompactMoveMeta(inspectedLogEntry, view.pieces) : null),
     [inspectedLogEntry, view.pieces],
   );
+
+  const activeVisualStyle: VisualStyleMode = settings.visualStyle ?? 'classic';
+
+  // Local Privacy Transition Screen (§12.1) — MUST stay after every React hook so hook count never changes!
+  if (mode === 'local' && privacyCurtainFor !== null) {
+    return (
+      <div
+        className={`bw-privacy-curtain bw-style-${activeVisualStyle}`}
+        data-visual-style={activeVisualStyle}
+      >
+        <div className="bw-privacy-card">
+          <div className="bw-privacy-badge">CONFIDENTIALITÉ MODE LOCAL (§12.1)</div>
+          <h2>
+            Tour du Joueur{' '}
+            <span className={privacyCurtainFor === 'red' ? 'bw-text-red' : 'bw-text-silver'}>
+              {privacyCurtainFor === 'red' ? 'ROUGE' : 'NOIR'}
+            </span>
+          </h2>
+          <p>
+            Les identités de vos pièces et vos informations de reconnaissance privées sont masquées
+            pendant le changement de joueur. Assurez-vous que seul le joueur{' '}
+            <strong>{privacyCurtainFor === 'red' ? 'Rouge' : 'Noir'}</strong> regarde l’écran.
+          </p>
+          <button
+            type="button"
+            className="bw-btn bw-btn-primary bw-btn-lg"
+            onClick={() => setPrivacyCurtainFor(null)}
+          >
+            Je suis le Joueur {privacyCurtainFor === 'red' ? 'Rouge' : 'Noir'} — Révéler le Plateau
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const isViewerTurn =
     mode === 'spectator'
@@ -2203,8 +2218,6 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
       avatarImage: null,
     },
   };
-
-  const activeVisualStyle: VisualStyleMode = settings.visualStyle ?? 'classic';
 
   return (
     <div
