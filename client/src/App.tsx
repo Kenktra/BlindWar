@@ -161,6 +161,8 @@ export const App: React.FC = () => {
   });
   const [showGlobalHelpModal, setShowGlobalHelpModal] = useState(false);
   const [globalHelpTab, setGlobalHelpTab] = useState<'faq' | 'rules' | 'settings'>('faq');
+  const [quickPlayMenuOpen, setQuickPlayMenuOpen] = useState(false);
+  const quickPlayWrapRef = useRef<HTMLDivElement | null>(null);
 
   // Match history interactive filters
   const [historyFilterResult, setHistoryFilterResult] = useState<'all' | 'win' | 'loss' | 'draw'>('all');
@@ -480,6 +482,26 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!quickPlayMenuOpen) return;
+    const handleOutside = (ev: MouseEvent) => {
+      if (quickPlayWrapRef.current && !quickPlayWrapRef.current.contains(ev.target as Node)) {
+        setQuickPlayMenuOpen(false);
+      }
+    };
+    const handleEsc = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setQuickPlayMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [quickPlayMenuOpen]);
+
+  useEffect(() => {
     if (screen === 'leaderboard') {
       void apiFetchLeaderboard().then(setLeaderboard);
     } else if (screen === 'history' || screen === 'stats' || screen === 'profile') {
@@ -650,13 +672,69 @@ export const App: React.FC = () => {
         >
           Menu
         </button>
-        <button
-          type="button"
-          className="bw-btn bw-btn-primary bw-btn-sm"
-          onClick={() => startNewLocalGame()}
-        >
-          ▶ Jouer
-        </button>
+        <div className="bw-quick-play-wrap" ref={quickPlayWrapRef}>
+          <button
+            type="button"
+            className="bw-btn bw-btn-primary bw-btn-sm bw-quick-play-trigger"
+            aria-haspopup="menu"
+            aria-expanded={quickPlayMenuOpen}
+            onClick={() => setQuickPlayMenuOpen((prev) => !prev)}
+          >
+            ▶ Jouer ▾
+          </button>
+          {quickPlayMenuOpen && (
+            <div className="bw-quick-play-menu" role="menu" aria-label="Choisir un mode de jeu rapide">
+              <button
+                type="button"
+                role="menuitem"
+                className="bw-quick-play-item"
+                onClick={() => {
+                  setQuickPlayMenuOpen(false);
+                  startAiTrainingGame(aiDifficulty, true);
+                }}
+              >
+                <span className="bw-quick-play-item-title">🤖 Contre un Bot (Combat immédiat)</span>
+                <span className="bw-quick-play-item-sub">Armées déjà placées • Démarre tout de suite</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="bw-quick-play-item"
+                onClick={() => {
+                  setQuickPlayMenuOpen(false);
+                  startAiTrainingGame(aiDifficulty, false);
+                }}
+              >
+                <span className="bw-quick-play-item-title">🧠 Contre un Bot (Placement libre)</span>
+                <span className="bw-quick-play-item-sub">Placez vos 27 unités face à l’IA tactique</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="bw-quick-play-item"
+                onClick={() => {
+                  setQuickPlayMenuOpen(false);
+                  startNewLocalGame();
+                }}
+              >
+                <span className="bw-quick-play-item-title">⚔️ Partie Locale (2 Joueurs)</span>
+                <span className="bw-quick-play-item-sub">2 joueurs sur le même écran avec rideau secret</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="bw-quick-play-item"
+                onClick={() => {
+                  setQuickPlayMenuOpen(false);
+                  setScreen('matchmaking');
+                }}
+              >
+                <span className="bw-quick-play-item-title">🌐 En ligne / Matchmaking</span>
+                <span className="bw-quick-play-item-sub">Affrontez un adversaire en ligne (Rapide ou Classé)</span>
+              </button>
+            </div>
+          )}
+        </div>
         <button
           type="button"
           className={`bw-nav-link ${screen === 'matchmaking' ? 'active' : ''}`}
@@ -712,35 +790,53 @@ export const App: React.FC = () => {
       </div>
 
       <div className="bw-nav-auth">
-        <button
-          type="button"
-          className="bw-btn bw-btn-ghost bw-btn-sm bw-visual-style-toggle"
+        <div
+          className="bw-visual-style-segmented bw-visual-style-toggle"
+          role="group"
+          aria-label="Choisir entre le Style classique et le Style Pixel Art"
           data-visual-style={settings.visualStyle ?? 'classic'}
-          onClick={() => {
-            const currentStyle: VisualStyleMode = settings.visualStyle ?? 'classic';
-            const nextStyle: VisualStyleMode =
-              currentStyle === 'pixel_art' ? 'classic' : 'pixel_art';
-            const safeSiteThemeId: ThemeId =
-              nextStyle === 'classic' &&
-              !CLASSIC_THEMES_CATALOG.some((c) => c.themeId === settings.siteThemeId)
+        >
+          <button
+            type="button"
+            className={`bw-visual-style-seg-btn ${(settings.visualStyle ?? 'classic') === 'classic' ? 'active' : ''}`}
+            data-style-segment="classic"
+            aria-pressed={(settings.visualStyle ?? 'classic') === 'classic'}
+            onClick={() => {
+              if ((settings.visualStyle ?? 'classic') === 'classic') return;
+              const safeSiteThemeId: ThemeId = !CLASSIC_THEMES_CATALOG.some(
+                (c) => c.themeId === settings.siteThemeId,
+              )
                 ? 'rouge_et_noir'
                 : settings.siteThemeId;
-            void handleUpdateSettings({
-              ...settings,
-              visualStyle: nextStyle,
-              siteThemeId: safeSiteThemeId,
-            });
-            playTacticalSfx('menu');
-          }}
-          title={
-            (settings.visualStyle ?? 'classic') === 'pixel_art'
-              ? 'Style Pixel Art actif — cliquer pour basculer vers le Style classique'
-              : 'Style classique actif — cliquer pour basculer vers le Style Pixel Art'
-          }
-          aria-label="Basculer entre le Style classique et le Style Pixel Art"
-        >
-          {(settings.visualStyle ?? 'classic') === 'pixel_art' ? '👾 Pixel Art' : '🏛️ Classique'}
-        </button>
+              void handleUpdateSettings({
+                ...settings,
+                visualStyle: 'classic',
+                siteThemeId: safeSiteThemeId,
+              });
+              playTacticalSfx('menu');
+            }}
+            title="Activer le Style classique (thèmes et silhouettes d’origine)"
+          >
+            🏛️ Classique
+          </button>
+          <button
+            type="button"
+            className={`bw-visual-style-seg-btn ${(settings.visualStyle ?? 'classic') === 'pixel_art' ? 'active' : ''}`}
+            data-style-segment="pixel_art"
+            aria-pressed={(settings.visualStyle ?? 'classic') === 'pixel_art'}
+            onClick={() => {
+              if ((settings.visualStyle ?? 'classic') === 'pixel_art') return;
+              void handleUpdateSettings({
+                ...settings,
+                visualStyle: 'pixel_art',
+              });
+              playTacticalSfx('menu');
+            }}
+            title="Activer le Style Pixel Art (sprites 16×16 et tuiles 8-bit)"
+          >
+            👾 Pixel Art
+          </button>
+        </div>
 
         <label
           className="bw-nav-theme-picker"

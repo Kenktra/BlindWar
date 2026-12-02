@@ -2335,22 +2335,37 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
 
         <div className="bw-topbar-right">
           {onChangeVisualStyle && (
-            <button
-              type="button"
-              className="bw-btn bw-btn-ghost bw-btn-sm bw-visual-style-toggle"
+            <div
+              className="bw-visual-style-segmented bw-visual-style-toggle bw-ingame-style-segmented"
+              role="group"
+              aria-label="Choisir entre le Style classique et le Style Pixel Art en partie"
               data-visual-style={activeVisualStyle}
-              onClick={() =>
-                onChangeVisualStyle(activeVisualStyle === 'pixel_art' ? 'classic' : 'pixel_art')
-              }
-              title={
-                activeVisualStyle === 'pixel_art'
-                  ? 'Style Pixel Art actif — cliquer pour basculer vers le Style classique sans interrompre la partie'
-                  : 'Style classique actif — cliquer pour basculer vers le Style Pixel Art sans interrompre la partie'
-              }
-              aria-label="Basculer entre le Style classique et le Style Pixel Art en partie"
             >
-              {activeVisualStyle === 'pixel_art' ? '👾 Pixel Art' : '🏛️ Classique'}
-            </button>
+              <button
+                type="button"
+                className={`bw-visual-style-seg-btn ${activeVisualStyle === 'classic' ? 'active' : ''}`}
+                data-style-segment="classic"
+                aria-pressed={activeVisualStyle === 'classic'}
+                onClick={() => {
+                  if (activeVisualStyle !== 'classic') onChangeVisualStyle('classic');
+                }}
+                title="Activer le Style classique sans interrompre la partie"
+              >
+                🏛️ Classique
+              </button>
+              <button
+                type="button"
+                className={`bw-visual-style-seg-btn ${activeVisualStyle === 'pixel_art' ? 'active' : ''}`}
+                data-style-segment="pixel_art"
+                aria-pressed={activeVisualStyle === 'pixel_art'}
+                onClick={() => {
+                  if (activeVisualStyle !== 'pixel_art') onChangeVisualStyle('pixel_art');
+                }}
+                title="Activer le Style Pixel Art sans interrompre la partie"
+              >
+                👾 Pixel Art
+              </button>
+            </div>
           )}
           {onChangeTheme && (
             <label

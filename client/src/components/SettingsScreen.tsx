@@ -142,7 +142,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </div>
 
         {statusNote && (
-          <div className="bw-success-note" role="status" style={{ marginBottom: '0.8rem' }}>
+          <div className="bw-success-note bw-settings-floating-toast" role="status" aria-live="polite">
             ✅ {statusNote}
           </div>
         )}
