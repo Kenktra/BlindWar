@@ -151,7 +151,7 @@ export const PhaserBoardCanvas: React.FC<PhaserBoardCanvasProps> = ({
     return () => window.removeEventListener('mouseup', handleGlobalMouseUp);
   }, [rightDragStart, rightDragCurrent, onToggleSquareMark, onUpsertArrow]);
 
-  // Initialize Phaser 3 tactical ambient canvas layer for particle/pulse effects
+  // Initialize tactical ambient canvas layer (native Canvas2D on file:// standalone, Phaser 3 on HTTP/HTTPS)
   useEffect(() => {
     if (typeof window === 'undefined' || !phaserHostRef.current || phaserGameRef.current) {
       return;
@@ -159,6 +159,57 @@ export const PhaserBoardCanvas: React.FC<PhaserBoardCanvasProps> = ({
 
     let cancelled = false;
     const host = phaserHostRef.current;
+
+    // Standalone file:// mode: use lightweight built-in Canvas2D so zero external chunk request triggers CORS errors
+    if (window.location.protocol === 'file:') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 540;
+      canvas.height = 540;
+      host.innerHTML = '';
+      host.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      let rafId = 0;
+      let lastTs = performance.now();
+      let t = 0;
+
+      const renderPulse = (now: number) => {
+        if (cancelled) return;
+        const delta = Math.min(100, Math.max(0, now - lastTs));
+        lastTs = now;
+        if (ctx) {
+          ctx.clearRect(0, 0, 540, 540);
+          const { pulseHex, reduceMotion } = phaserThemeRef.current;
+          if (!reduceMotion) {
+            t += delta * 0.003;
+          }
+          const alpha = reduceMotion ? 0.08 : 0.08 + Math.sin(t) * 0.04;
+          const r = (pulseHex >> 16) & 0xff;
+          const gCol = (pulseHex >> 8) & 0xff;
+          const b = pulseHex & 0xff;
+          ctx.strokeStyle = `rgba(${r}, ${gCol}, ${b}, ${alpha.toFixed(4)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 0; i <= 9; i += 1) {
+            const pos = (i / 9) * 540;
+            ctx.moveTo(pos, 0);
+            ctx.lineTo(pos, 540);
+            ctx.moveTo(0, pos);
+            ctx.lineTo(540, pos);
+          }
+          ctx.stroke();
+        }
+        rafId = window.requestAnimationFrame(renderPulse);
+      };
+
+      rafId = window.requestAnimationFrame(renderPulse);
+      return () => {
+        cancelled = true;
+        window.cancelAnimationFrame(rafId);
+        if (canvas.parentNode === host) {
+          host.removeChild(canvas);
+        }
+      };
+    }
 
     void import('phaser')
       .then((mod) => {

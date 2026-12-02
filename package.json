@@ -8,6 +8,7 @@
     "dev": "vite",
     "dev:server": "tsx watch server/src/index.ts",
     "build": "tsc --noEmit && vite build",
+    "build:standalone": "npm run build && node scripts/build-standalone.cjs",
     "start": "tsx server/src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
