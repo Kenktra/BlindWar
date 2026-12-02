@@ -61,7 +61,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   boardThemeId: 'match_site',
   brightness: 'standard',
   boardScale: 'normal',
-  dynamicBoardScale: true,
+  dynamicBoardScale: false,
   soundEnabled: true,
   masterVolume: 85,
   soundVolume: 75,

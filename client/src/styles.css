@@ -1724,7 +1724,7 @@ textarea {
 
 .bw-board-wrapper {
   position: relative;
-  width: min(calc(100vh - 150px), calc(100vw - 676px), 740px);
+  width: min(calc(100vh - 186px), calc(100vw - 676px), 680px);
   aspect-ratio: 1 / 1;
   background: var(--bw-board-frame-bg);
   border: 3px solid var(--bw-board-frame-border);
@@ -1734,12 +1734,8 @@ textarea {
 }
 
 @media (min-width: 1041px) {
-  .bw-game-layout:has(.bw-contextual-tip-bar) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-tutorial-banner) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-active-card-targeting-bar) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-subturn-alerts) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-placement-validated-banner) .bw-board-wrapper {
-    width: min(calc(100vh - 238px), calc(100vw - 676px), 680px);
+  .bw-game-layout:has(.bw-tutorial-banner) .bw-board-wrapper {
+    width: min(calc(100vh - 238px), calc(100vw - 676px), 660px);
   }
 }
 
@@ -3423,14 +3419,10 @@ textarea {
   }
 
   .bw-board-wrapper {
-    width: min(calc(100vh - 156px), calc(100vw - 372px), 600px);
+    width: min(calc(100vh - 188px), calc(100vw - 372px), 580px);
   }
 
-  .bw-game-layout:has(.bw-contextual-tip-bar) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-tutorial-banner) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-active-card-targeting-bar) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-subturn-alerts) .bw-board-wrapper,
-  .bw-game-layout:has(.bw-placement-validated-banner) .bw-board-wrapper {
+  .bw-game-layout:has(.bw-tutorial-banner) .bw-board-wrapper {
     width: min(calc(100vh - 232px), calc(100vw - 372px), 550px);
   }
 
@@ -6125,7 +6117,7 @@ html.bw-a11y-pattern-markers .bw-pattern-marker {
   background-size: 8px 8px;
 }
 
-/* 2. Échiquier dynamique selon le tour (§3) — aucun décalage de l'interface */
+/* 2. Échiquier à taille strictement constante à chaque tour (§3) — aucun rétrécissement au tour adverse */
 .bw-board-stage {
   display: flex;
   align-items: center;
@@ -6137,17 +6129,15 @@ html.bw-a11y-pattern-markers .bw-pattern-marker {
 
 .bw-board-wrapper {
   --bw-turn-scale: 1;
-  transform: scale(var(--bw-turn-scale));
-  transform-origin: center center;
+  transform: none;
   transition:
-    transform calc(0.28s * var(--bw-anim-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow calc(0.28s * var(--bw-anim-scale, 1)) ease,
     border-color calc(0.28s * var(--bw-anim-scale, 1)) ease;
-  will-change: transform;
 }
 
 .bw-board-wrapper.bw-board-turn-yours {
-  --bw-turn-scale: 1.022;
+  --bw-turn-scale: 1;
+  transform: none;
   border-color: var(--bw-accent-bright);
   box-shadow:
     0 0 0 2px var(--bw-accent-glow),
@@ -6155,13 +6145,15 @@ html.bw-a11y-pattern-markers .bw-pattern-marker {
 }
 
 .bw-board-wrapper.bw-board-turn-opponent {
-  --bw-turn-scale: 0.964;
+  --bw-turn-scale: 1;
+  transform: none;
   border-color: var(--bw-board-frame-border);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 
 .bw-board-wrapper.bw-board-turn-neutral {
   --bw-turn-scale: 1;
+  transform: none;
 }
 
 .bw-board-scale-compact .bw-board-wrapper {
@@ -6539,19 +6531,25 @@ html.bw-a11y-pattern-markers .bw-pattern-marker {
 
 /* 5. Notifications Tactiques Discrètes & Bandeaux Entraînement/Spectateur (§8, §10) */
 .bw-tactical-toast {
+  position: fixed;
+  bottom: 3.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1150;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.32rem 0.72rem;
-  margin: 0 0.75rem;
+  max-width: min(560px, calc(100vw - 1.5rem));
+  padding: 0.32rem 0.78rem;
+  margin: 0;
   border-radius: 6px;
   font-size: 0.76rem;
   font-weight: 700;
   background: var(--bw-notif-bg);
   border: 1px solid var(--bw-notif-border);
   color: var(--bw-text-primary);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
 }
 
 .bw-tactical-toast-capture {

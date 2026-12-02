@@ -77,7 +77,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       boardThemeId: draftAppearance.boardThemeId,
       brightness: draftAppearance.brightness,
       boardScale: draftAppearance.boardScale ?? 'normal',
-      dynamicBoardScale: draftAppearance.dynamicBoardScale ?? true,
+      dynamicBoardScale: draftAppearance.dynamicBoardScale ?? false,
     };
     const chosen = getThemePresetForVisualStyle(next.siteThemeId, nextVisualStyle);
     await commitPreferences(
@@ -372,7 +372,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         boardThemeId: draftAppearance.boardThemeId,
                         brightness: draftAppearance.brightness,
                         boardScale: draftAppearance.boardScale ?? 'normal',
-                        dynamicBoardScale: draftAppearance.dynamicBoardScale ?? true,
+                        dynamicBoardScale: draftAppearance.dynamicBoardScale ?? false,
                       };
                       setDraftAppearance(next);
                       void commitPreferences(
@@ -487,12 +487,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 <span className="bw-setting-control-info">
                   <span className="bw-setting-control-title">Échiquier dynamique selon le tour</span>
                   <span className="bw-setting-control-desc">
-                    Agrandit légèrement l’échiquier lors de votre tour et le réduit légèrement au tour adverse.
+                    Illumine le cadre de l’échiquier lors de votre tour tout en conservant exactement la même taille au tour adverse.
                   </span>
                 </span>
                 <input
                   type="checkbox"
-                  checked={preferences.dynamicBoardScale ?? true}
+                  checked={preferences.dynamicBoardScale ?? false}
                   onChange={(e) => {
                     const dynamicBoardScale = e.target.checked;
                     setDraftAppearance((prev) => ({ ...prev, dynamicBoardScale }));

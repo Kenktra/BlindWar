@@ -2757,7 +2757,13 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
       )}
 
       {/* Special Sub-Turn Action Prompts (Bonus Turn, Cavalier Jump Chain, Berserker Rage, Soldier Promotion) */}
-      {view.phase === 'playing' && view.turn.activePlayer === viewerColor && (
+      {view.phase === 'playing' &&
+        view.turn.activePlayer === viewerColor &&
+        (view.turn.isBonusTurn ||
+          view.turn.doubleActionActive ||
+          Boolean(view.turn.pendingCavalierJumpPieceId) ||
+          Boolean(view.turn.pendingBerserkerRagePieceId) ||
+          Boolean(view.turn.pendingPromotionPieceId)) && (
         <div className="bw-subturn-alerts">
           {view.turn.isBonusTurn && (
             <div className="bw-alert-banner bw-alert-gold">
